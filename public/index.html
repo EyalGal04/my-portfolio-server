@@ -1,14 +1,117 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <title>My Portfolio Server</title>
-  <style>
-    body { font-family: sans-serif; max-width: 600px; margin: 50px auto; }
-    h1 { color: #333; }
-  </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Portfolio</title>
+  <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
-  <h1>Welcome to My Portfolio Server</h1>
-  <p>Built with Node.js and Express.</p>
+
+  <nav>
+    <a class="nav-logo" href="/">Portfolio</a>
+    <ul class="nav-links">
+      <li><a href="/">Home</a></li>
+      <li><a href="/about">About</a></li>
+      <li><a href="/contact">Contact</a></li>
+    </ul>
+  </nav>
+
+  <main>
+    <h1>Welcome to My Portfolio</h1>
+    <p>Built with Node.js and Express.</p>
+
+    <section class="contact-section">
+      <h2>Get in Touch</h2>
+      <p class="contact-intro">Have a project in mind? Send me a message and I'll get back to you.</p>
+
+      <form class="contact-form" id="contact-form" novalidate>
+        <div class="form-field">
+          <label for="name">Name</label>
+          <input type="text" id="name" name="name" placeholder="Jane Smith" required autocomplete="name">
+          <span class="field-error" id="name-error"></span>
+        </div>
+
+        <div class="form-field">
+          <label for="email">Email</label>
+          <input type="email" id="email" name="email" placeholder="jane@example.com" required autocomplete="email">
+          <span class="field-error" id="email-error"></span>
+        </div>
+
+        <div class="form-field">
+          <label for="message">Message</label>
+          <textarea id="message" name="message" rows="5" placeholder="Tell me about your project..." required></textarea>
+          <span class="field-error" id="message-error"></span>
+        </div>
+
+        <button type="submit" class="btn-submit" id="submit-btn">
+          <span class="btn-label">Send Message</span>
+          <span class="btn-sending" hidden>Sending…</span>
+        </button>
+      </form>
+
+      <div class="success-message" id="success-message" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+        <div>
+          <strong>Message sent!</strong>
+          <p>Thanks for reaching out. I'll get back to you soon.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; 2024 My Portfolio | <a href="https://github.com" target="_blank">GitHub</a></p>
+  </footer>
+
+  <script>
+    const form = document.getElementById('contact-form');
+    const successMsg = document.getElementById('success-message');
+
+    function validate(id, errorId, check, message) {
+      const el = document.getElementById(id);
+      const err = document.getElementById(errorId);
+      const ok = check(el.value.trim());
+      el.classList.toggle('invalid', !ok);
+      err.textContent = ok ? '' : message;
+      return ok;
+    }
+
+    function validateAll() {
+      const n = validate('name',    'name-error',    v => v.length > 0,              'Name is required.');
+      const e = validate('email',   'email-error',   v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v), 'Enter a valid email address.');
+      const m = validate('message', 'message-error', v => v.length > 0,              'Message is required.');
+      return n && e && m;
+    }
+
+    ['name', 'email', 'message'].forEach(id => {
+      document.getElementById(id).addEventListener('input', () => {
+        const errorId = id + '-error';
+        const el = document.getElementById(id);
+        if (el.classList.contains('invalid')) {
+          el.classList.remove('invalid');
+          document.getElementById(errorId).textContent = '';
+        }
+      });
+    });
+
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      if (!validateAll()) return;
+
+      const btn = document.getElementById('submit-btn');
+      btn.disabled = true;
+      btn.querySelector('.btn-label').hidden = true;
+      btn.querySelector('.btn-sending').hidden = false;
+
+      // Simulate async submission (wire up to a real endpoint or Formspree when ready)
+      setTimeout(() => {
+        form.hidden = true;
+        successMsg.hidden = false;
+      }, 800);
+    });
+  </script>
 </body>
 </html>

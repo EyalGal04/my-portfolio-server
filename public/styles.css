@@ -1,0 +1,263 @@
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: #f5f5f5;
+  color: #222;
+}
+
+nav {
+  background: #fff;
+  border-bottom: 1px solid #e5e5e5;
+  padding: 0 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 60px;
+  position: sticky;
+  top: 0;
+}
+
+.nav-logo {
+  font-weight: 700;
+  font-size: 1.1rem;
+  color: #111;
+  text-decoration: none;
+}
+
+.nav-links {
+  list-style: none;
+  display: flex;
+  gap: 2rem;
+}
+
+.nav-links a {
+  text-decoration: none;
+  color: #555;
+  font-size: 0.95rem;
+  font-weight: 500;
+  transition: color 0.15s;
+}
+
+.nav-links a:hover {
+  color: #111;
+}
+
+main {
+  max-width: 680px;
+  margin: 80px auto;
+  padding: 0 1.5rem;
+}
+
+h1 {
+  font-size: 2.2rem;
+  font-weight: 700;
+  margin-bottom: 1rem;
+}
+
+p {
+  color: #555;
+  line-height: 1.7;
+}
+
+footer {
+  background: #1a4a8a;
+  color: #c9ddf5;
+  text-align: center;
+  padding: 1.2rem;
+  font-size: 0.9rem;
+  margin-top: 4rem;
+}
+
+footer a {
+  color: #90bfff;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+footer a:hover {
+  color: #fff;
+  text-decoration: underline;
+}
+
+/* Contact form */
+.contact-section {
+  margin-top: 3.5rem;
+  padding-top: 2.5rem;
+  border-top: 1px solid #e5e5e5;
+}
+
+.contact-section h2 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin-bottom: 0.4rem;
+}
+
+.contact-intro {
+  margin-bottom: 1.75rem;
+}
+
+.contact-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.form-field label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #333;
+}
+
+.form-field input,
+.form-field textarea {
+  width: 100%;
+  padding: 0.65rem 0.9rem;
+  border: 1px solid #d5d5d5;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  font-family: inherit;
+  color: #111;
+  background: #fafafa;
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+  resize: vertical;
+}
+
+.form-field input:focus,
+.form-field textarea:focus {
+  border-color: #1a4a8a;
+  box-shadow: 0 0 0 3px rgba(26, 74, 138, 0.12);
+  background: #fff;
+}
+
+.form-field input.invalid,
+.form-field textarea.invalid {
+  border-color: #dc2626;
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
+}
+
+.field-error {
+  font-size: 0.8rem;
+  color: #dc2626;
+  min-height: 1rem;
+}
+
+.btn-submit {
+  align-self: flex-start;
+  margin-top: 0.25rem;
+  padding: 0.7rem 1.5rem;
+  background: #1a4a8a;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.1s;
+}
+
+.btn-submit:hover { background: #153c70; }
+.btn-submit:active { transform: scale(0.97); }
+.btn-submit:disabled { opacity: 0.65; cursor: not-allowed; }
+
+.success-message {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.85rem;
+  padding: 1rem 1.1rem;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  border-radius: 8px;
+  margin-top: 1rem;
+}
+
+.success-message svg {
+  width: 22px;
+  height: 22px;
+  color: #16a34a;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.success-message strong {
+  display: block;
+  color: #15803d;
+  margin-bottom: 0.15rem;
+}
+
+.success-message p {
+  font-size: 0.875rem;
+  color: #166534;
+}
+
+@media (prefers-color-scheme: dark) {
+  body {
+    background: #111;
+    color: #e5e5e5;
+  }
+
+  nav {
+    background: #1a1a1a;
+    border-bottom-color: #2e2e2e;
+  }
+
+  .nav-logo {
+    color: #f0f0f0;
+  }
+
+  .nav-links a {
+    color: #999;
+  }
+
+  .nav-links a:hover {
+    color: #f0f0f0;
+  }
+
+  p {
+    color: #999;
+  }
+
+  .contact-section {
+    border-top-color: #2e2e2e;
+  }
+
+  .form-field label {
+    color: #ccc;
+  }
+
+  .form-field input,
+  .form-field textarea {
+    background: #1a1a1a;
+    border-color: #333;
+    color: #e5e5e5;
+  }
+
+  .form-field input:focus,
+  .form-field textarea:focus {
+    border-color: #90bfff;
+    box-shadow: 0 0 0 3px rgba(144, 191, 255, 0.12);
+    background: #1f1f1f;
+  }
+
+  .btn-submit {
+    background: #2563eb;
+  }
+
+  .btn-submit:hover { background: #1d4ed8; }
+
+  .success-message {
+    background: #052e16;
+    border-color: #166534;
+  }
+
+  .success-message strong { color: #4ade80; }
+  .success-message p { color: #86efac; }
+}

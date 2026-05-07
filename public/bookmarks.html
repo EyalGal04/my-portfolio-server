@@ -275,6 +275,70 @@
       height: 15px;
     }
 
+    /* Search */
+    .search-wrapper {
+      position: relative;
+      margin-bottom: 1rem;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 0.75rem;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 16px;
+      height: 16px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    #search-input {
+      width: 100%;
+      padding: 0.65rem 2.5rem 0.65rem 2.25rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.95rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    #search-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
+    }
+
+    #search-input::placeholder { color: var(--text-muted); opacity: 0.6; }
+    #search-input::-webkit-search-cancel-button { display: none; }
+
+    .search-clear {
+      position: absolute;
+      right: 0.5rem;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--text-muted);
+      padding: 0.25rem;
+      border-radius: 4px;
+      line-height: 0;
+      transition: color 0.15s;
+    }
+
+    .search-clear:hover { color: var(--text); }
+    .search-clear svg { width: 14px; height: 14px; }
+
+    mark {
+      background: color-mix(in srgb, var(--accent) 22%, transparent);
+      color: var(--accent);
+      border-radius: 2px;
+      padding: 0 1px;
+      font-weight: 600;
+    }
+
     /* Toast */
     #toast {
       position: fixed;
@@ -321,6 +385,18 @@
       </form>
     </div>
 
+    <div class="search-wrapper">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z"/>
+      </svg>
+      <input type="search" id="search-input" placeholder="Filter by title…" autocomplete="off">
+      <button class="search-clear" id="search-clear" hidden aria-label="Clear search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+
     <div class="section-header">
       <span class="section-title">Saved</span>
       <span class="count-badge" id="count">0</span>
@@ -356,12 +432,23 @@
       return raw;
     }
 
-    function render() {
-      const bookmarks = load();
-      const container = document.getElementById('list-container');
-      document.getElementById('count').textContent = bookmarks.length;
+    function highlight(text, query) {
+      if (!query) return escHtml(text);
+      const escaped = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      return escHtml(text).replace(new RegExp(`(${escaped})`, 'gi'), '<mark>$1</mark>');
+    }
 
-      if (bookmarks.length === 0) {
+    function render(query = '') {
+      const all = load();
+      const q = query.trim().toLowerCase();
+      const bookmarks = q ? all.filter(bm => bm.title.toLowerCase().includes(q)) : all;
+      const container = document.getElementById('list-container');
+
+      document.getElementById('count').textContent = q
+        ? `${bookmarks.length} of ${all.length}`
+        : all.length;
+
+      if (all.length === 0) {
         container.innerHTML = `
           <div class="empty-state">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
@@ -373,24 +460,35 @@
         return;
       }
 
+      if (bookmarks.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z"/>
+            </svg>
+            <p>No bookmarks match "<strong>${escHtml(query.trim())}</strong>".</p>
+          </div>`;
+        return;
+      }
+
       container.innerHTML = `<ul class="bookmark-list" id="bookmark-list"></ul>`;
       const ul = document.getElementById('bookmark-list');
 
       bookmarks.forEach((bm, index) => {
         const li = document.createElement('li');
         li.className = 'bookmark-item';
-        li.dataset.index = index;
+        li.dataset.index = all.indexOf(bm);
 
         const favicon = faviconUrl(bm.url);
         li.innerHTML = `
           <img class="favicon" src="${favicon}" alt="" onerror="this.style.visibility='hidden'">
           <a class="bookmark-link" href="${escHtml(bm.url)}" target="_blank" rel="noopener noreferrer">
             <div class="bookmark-info">
-              <div class="bookmark-title">${escHtml(bm.title)}</div>
+              <div class="bookmark-title">${highlight(bm.title, query.trim())}</div>
               <div class="bookmark-url">${escHtml(bm.url)}</div>
             </div>
           </a>
-          <button class="btn-delete" aria-label="Delete bookmark" data-index="${index}">
+          <button class="btn-delete" aria-label="Delete bookmark" data-index="${all.indexOf(bm)}">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round"
                 d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
@@ -412,6 +510,24 @@
       t._timer = setTimeout(() => t.classList.remove('show'), 2200);
     }
 
+    const searchInput = document.getElementById('search-input');
+    const searchClear = document.getElementById('search-clear');
+
+    function currentQuery() { return searchInput.value; }
+
+    searchInput.addEventListener('input', () => {
+      const hasValue = searchInput.value.length > 0;
+      searchClear.hidden = !hasValue;
+      render(currentQuery());
+    });
+
+    searchClear.addEventListener('click', () => {
+      searchInput.value = '';
+      searchClear.hidden = true;
+      searchInput.focus();
+      render();
+    });
+
     document.getElementById('bookmark-form').addEventListener('submit', e => {
       e.preventDefault();
       const titleEl = document.getElementById('title-input');
@@ -426,6 +542,8 @@
       const bookmarks = load();
       bookmarks.unshift({ title, url, added: Date.now() });
       save(bookmarks);
+      searchInput.value = '';
+      searchClear.hidden = true;
       render();
 
       titleEl.value = '';
@@ -441,7 +559,7 @@
       const bookmarks = load();
       bookmarks.splice(index, 1);
       save(bookmarks);
-      render();
+      render(currentQuery());
       showToast('Bookmark deleted.');
     });
 
